@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResaleValue Predictor | AI Used Vehicle Depreciation Visualizer</title>
+    
+    <!-- Meta Tags for SEO -->
+    <meta name="description" content="Predict used car and bike resale values over the next 5 years with AI and visualize dynamic depreciation curves.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+                <div>
+                    <h1 class="brand-title">ResaleValue <span class="highlight">Predictor</span></h1>
+                    <p class="brand-subtitle">AI-Powered Vehicle Depreciation & 5-Year Valuation Engine</p>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="pulse-dot"></span> ML Model v1.0 Ready
+            </div>
+        </header>
+
+        <!-- Main Content Layout -->
+        <main class="main-layout">
+            <!-- Left Column: Input Form -->
+            <section class="card form-card">
+                <div class="card-header">
+                    <i class="fa-solid fa-sliders"></i>
+                    <h2>Vehicle Specifications</h2>
+                </div>
+                
+                <form id="predictionForm" class="vehicle-form">
+                    <div class="form-grid">
+                        <!-- Brand Select -->
+                        <div class="form-group">
+                            <label for="brand"><i class="fa-solid fa-building"></i> Brand / Manufacturer</label>
+                            <select id="brand" required>
+                                <option value="" disabled selected>Loading Brands...</option>
+                            </select>
+                        </div>
+
+                        <!-- Model Name Dropdown -->
+                        <div class="form-group">
+                            <label for="model_name"><i class="fa-solid fa-car"></i> Model Name</label>
+                            <select id="model_name" required disabled>
+                                <option value="" disabled selected>Select Brand First</option>
+                            </select>
+                        </div>
+
+                        <!-- Manufacture Year -->
+                        <div class="form-group">
+                            <label for="manufacture_year"><i class="fa-solid fa-calendar-days"></i> Manufacture Year</label>
+                            <input type="number" id="manufacture_year" min="1990" max="2026" value="2020" required>
+                        </div>
+
+                        <!-- KM Driven -->
+                        <div class="form-group">
+                            <label for="km_driven"><i class="fa-solid fa-gauge-high"></i> Total Odometer (KM / Mileage)</label>
+                            <input type="number" id="km_driven" min="0" step="1000" value="45000" placeholder="e.g. 45000" required>
+                        </div>
+
+                        <!-- Fuel Type -->
+                        <div class="form-group">
+                            <label for="fuel_type"><i class="fa-solid fa-gas-pump"></i> Fuel Type</label>
+                            <select id="fuel_type" required>
+                                <option value="Gasoline" selected>Gasoline</option>
+                                <option value="E85 Flex Fuel">E85 Flex Fuel</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="Plug-In Hybrid">Plug-In Hybrid</option>
+                                <option value="Electric">Electric</option>
+                                <option value="Diesel">Diesel</option>
+                            </select>
+                        </div>
+
+                        <!-- Owner Count -->
+                        <div class="form-group">
+                            <label for="owner_count"><i class="fa-solid fa-user-group"></i> Previous Owners</label>
+                            <select id="owner_count" required>
+                                <option value="1" selected>1st Owner</option>
+                                <option value="2">2nd Owner</option>
+                                <option value="3">3rd Owner</option>
+                                <option value="4">4th+ Owner</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-primary">
+                        <span class="btn-text"><i class="fa-solid fa-chart-line"></i> Predict Resale Value</span>
+                        <div class="spinner hidden" id="btnSpinner"></div>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column: Results & Visualization -->
+            <section class="results-column">
+                <!-- Highlight Card -->
+                <div class="card metric-card">
+                    <div class="metric-content">
+                        <span class="metric-label">Estimated Current Value</span>
+                        <div class="metric-price-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <span id="currentPriceDisplay" class="metric-price">--</span>
+                        </div>
+                        <p id="vehicleSubtitle" class="metric-subtitle">Submit details to view valuation</p>
+                    </div>
+                    <div class="metric-badge hidden" id="depreciationBadge">
+                        <i class="fa-solid fa-arrow-trend-down"></i>
+                        <span id="depreciationPct">--%</span> over 5 yrs
+                    </div>
+                </div>
+
+                <!-- Chart Container Card -->
+                <div class="card chart-card">
+                    <div class="card-header border-bottom">
+                        <div>
+                            <i class="fa-solid fa-chart-area"></i>
+                            <h2>5-Year Depreciation Forecast</h2>
+                        </div>
+                        <span class="chart-subtitle">Projected Value (Years 0 to 5)</span>
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <!-- Initial Placeholder overlay -->
+                        <div id="chartPlaceholder" class="chart-placeholder">
+                            <i class="fa-solid fa-chart-line placeholder-icon"></i>
+                            <p>Fill in vehicle specifications and click <strong>Predict</strong> to display the dynamic depreciation graph.</p>
+                        </div>
+                        <canvas id="depreciationChart" class="hidden"></canvas>
+                    </div>
+                </div>
+
+                <!-- Table Breakdown Card -->
+                <div class="card table-card hidden" id="tableCard">
+                    <div class="card-header border-bottom">
+                        <i class="fa-solid fa-table-list"></i>
+                        <h2>Yearly Valuation Breakdown</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Timeline</th>
+                                    <th>Calendar Year</th>
+                                    <th>Est. Mileage</th>
+                                    <th>Resale Price</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Error Toast Alert -->
+                <div id="errorToast" class="alert-toast hidden">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="errorMessage">Unable to connect to backend server. Make sure FastAPI backend is running.</span>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>ResaleValue Predictor &copy; 2026 | Machine Learning Project built with Scikit-Learn, FastAPI & Chart.js</p>
+        </footer>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="script.js"></script>
+</body>
+</html>
